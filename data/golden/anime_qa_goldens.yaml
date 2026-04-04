@@ -1,0 +1,22 @@
+examples:
+  - id: REC-001
+    query_type: recommendation
+    question: "Find me anime like Fullmetal Alchemist: Brotherhood."
+    expected_answer_notes:
+      - "Should return structurally similar action or adventure titles."
+      - "Should cite genre, tone, or themes when possible."
+    expected_route: rag
+  - id: FACT-001
+    query_type: factual
+    question: "Which studio made Cowboy Bebop?"
+    expected_answer_notes:
+      - "Should identify the primary studio."
+      - "Should prefer direct metadata-backed answers."
+    expected_route: rag
+  - id: ANALYTICS-001
+    query_type: analytical
+    question: "What genres dominated anime releases from 2020 to 2023?"
+    expected_answer_notes:
+      - "Should aggregate across years."
+      - "Should prefer warehouse analytics routing."
+    expected_route: analytics

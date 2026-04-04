@@ -1,0 +1,77 @@
+project:
+  name: anime-rag
+  mode: development
+
+warehouse:
+  backend: gcs
+  source_contract:
+    anime_records: curated/anime/anime_master.jsonl
+    episode_records: curated/anime/episode_summaries.jsonl
+    review_records: curated/anime/anime_reviews.jsonl
+  incremental_sync:
+    cursor_field: updated_at
+    id_field: anime_id
+
+etl:
+  chunking:
+    metadata:
+      strategy: attribute_grouping
+      target_tokens: 400
+      overlap_tokens: 40
+    episodes:
+      strategy: episode_window
+      target_tokens: 700
+      overlap_tokens: 80
+    reviews:
+      strategy: paragraph_window
+      target_tokens: 500
+      overlap_tokens: 60
+
+embeddings:
+  provider: sentence_transformers
+  sentence_transformers:
+    model_name: all-MiniLM-L6-v2
+  openai:
+    model_name: text-embedding-3-large
+
+vector_store:
+  backend: pgvector
+  pgvector:
+    collection_name: anime_documents
+  pinecone:
+    index_name: anime-rag
+    namespace: anime-rag
+
+retrieval:
+  mode: hybrid
+  semantic_weight: 0.7
+  keyword_weight: 0.3
+  metadata_filters:
+    enabled: true
+    allowed_fields:
+      - genre
+      - studio
+      - year
+      - score
+      - season
+
+llm:
+  provider: anthropic
+  model: claude-sonnet-4
+
+router:
+  enable_sql_bypass: true
+  analytics_intents:
+    - trend_analysis
+    - aggregate_counts
+    - time_series
+
+analytics:
+  query_logging: true
+  review_sentiment:
+    enabled: true
+    provider: placeholder
+
+evaluation:
+  framework: lightweight
+  golden_dataset_path: data/golden/anime_qa_goldens.yaml
