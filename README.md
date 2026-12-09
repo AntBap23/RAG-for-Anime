@@ -1,12 +1,17 @@
-# Anime RAG Repository
+# Anime RAG — Retrieval & Analytics Architecture
 
-This repository is a downstream consumer of an existing anime data warehouse project.
-It is intended to read curated anime data from an external warehouse or cloud storage
-system, transform that data into retrieval-ready documents, index embeddings into a
-vector store, and serve retrieval + analytics workflows.
+An architecture scaffold for a retrieval-augmented anime question-answering system. The design separates upstream data engineering from downstream document construction, retrieval, response generation, and evaluation.
 
-No implementation code is included yet. This scaffold is a repo structure only, so the
-project can be filled in once the upstream warehouse is finalized.
+## Design value
+
+- Provider boundaries for warehouse/storage connectors, embeddings, language models, and vector stores.
+- Distinct chunking paths for metadata, episode summaries, and reviews.
+- A proposed router for document retrieval versus structured analytics.
+- Configuration examples and a starter golden-question dataset.
+
+**Implementation status:** most Python modules are placeholders. This repository documents intended interfaces and project structure; it is not a working RAG service or an evaluated question-answering system.
+
+Start with [architecture](docs/architecture.md), [the upstream contract](docs/warehouse-dependency.md), and [golden questions](data/golden/anime_qa_goldens.yaml).
 
 ## Intended Responsibilities
 
@@ -34,11 +39,7 @@ project can be filled in once the upstream warehouse is finalized.
 
 ## Upstream Dependency
 
-This repository assumes another project already:
-
-- ingests anime data from Jikan and AniList
-- cleans and standardizes records
-- stores canonical datasets in cloud storage or a warehouse
+The intended upstream contract is a curated anime dataset produced by a separate data platform. The older design notes reference Jikan and AniList; the related [anime data platform](https://github.com/AntBap23/End-to-End-Anime-Data-Project) now describes MyAnimeList metadata and separate public-user collection. Those source and schema assumptions must be reconciled before implementation.
 
 This repo should point at that warehouse using environment variables and
 `config/config.example.yaml`.
@@ -69,7 +70,7 @@ This repo should point at that warehouse using environment variables and
 
 ## Monorepo-Friendly Usage
 
-Two common setup patterns are supported:
+Two intended integration patterns are:
 
 1. Separate repositories:
    - warehouse repo publishes to S3, GCS, BigQuery, or Snowflake
@@ -81,7 +82,7 @@ Two common setup patterns are supported:
 
 See `docs/warehouse-dependency.md` for the intended contract.
 
-## Local Development
+## Local Development Direction
 
 `docker-compose.yml` is now biased toward the expected storage backend for this
 project:
